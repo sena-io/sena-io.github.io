@@ -152,3 +152,12 @@ footer {
   color: var(--muted);
   font-size: 0.9rem;
 }
+
+main {
+  display: flex;
+  flex-direction: column;
+}
+
+.after-canvas {
+  order: 1; /* pushes this group below the canvas */
+}
