@@ -74,10 +74,14 @@
           placeholder="OpenRouter API key (sk-or-...)"
           autocomplete="new-password"
         /> -->
-
+        <input
+          id="key"
+          type="password"
+          placeholder="OpenRouter API key (sk-or-...)"
+        />
         <input
           id="food"
-          placeholder="explain the meals that you had today (e.g., light / heav / salad etc)"
+          placeholder="explain the meals that you had today (e.g., light / heavy / salad etc)"
         />
         <!-- <textarea id="question" rows="3" placeholder="Your question"></textarea> -->
         <button id="send">Send</button>
@@ -85,8 +89,8 @@
         <pre id="output"></pre>
 
         <!-- Where the model runs. Keep ONE of these three lines. -->
-        <!-- <script src="openrouter.js"></script> -->
-        <script src="ollama.js"></script>
+        <script src="openrouter.js"></script>
+        <!-- <script src="ollama.js"></script> -->
         <!-- <script type="module" src="webllm.js"></script> -->
 
         <script src="agent.js"></script>
