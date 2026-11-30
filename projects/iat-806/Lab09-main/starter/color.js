@@ -26,6 +26,7 @@ class Ball {
   }
 
   update() {
+    //make it jitter
     this.x += random(-2, 2);
     this.y += random(-2, 2);
     noStroke();
@@ -34,8 +35,11 @@ class Ball {
   }
 }
 
+// if user "clicks" "send" button
 document.querySelector("#send").addEventListener("click", async () => {
+  // get id = "feeling" and return the value
   const feeling = document.querySelector("#feeling").value;
+  // get the output from the agent
   const output = document.querySelector("#output");
 
   // Ask for exactly what your code needs: one color name, nothing else.
@@ -55,6 +59,7 @@ document.querySelector("#send").addEventListener("click", async () => {
   if (CSS.supports("color", answer)) {
     ballColor = answer;
   } else {
-    output.textContent = answer + "\n(That's not a color, so the balls stay the same.)";
+    output.textContent =
+      answer + "\n(That's not a color, so the balls stay the same.)";
   }
 });
