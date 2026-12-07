@@ -3,7 +3,7 @@
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <title>Lab 09 — Sena Choi</title>
+    <title>Lab 04 — Sena Choi</title>
 
     <!-- Three folders deep, so three levels up to the stylesheet -->
 
@@ -14,7 +14,10 @@
 
     <!-- p5.sound, the sound add-on. Must come after p5.js and before sketch.js. -->
     <script src="https://cdn.jsdelivr.net/npm/p5.sound@0.4.1/dist/p5.sound.min.js"></script>
-    <script src="https://unpkg.com/ml5@1/dist/ml5.min.js"></script>
+
+    <!-- Your code. Keep this line last. -->
+    <script src="personalities.js"></script>
+    <script src="sketch.js"></script>
   </head>
   <body>
     <header>
@@ -28,94 +31,24 @@
     <main>
       <a class="back" href="../index.html">&larr; IAT 806</a>
 
-      <h1>Lab 09 — Running Trainer Agent</h1>
-      <p class="tagline">Type in the box to see the answer of the agent.</p>
-      <h2>Check how fast you need to run!</h2>
-      <p>
-        Explain what you ate today in one or two sentences to see how fast you
-        have to run 5km to burn the calory consumed. For example, you can
-        describe if it was heavy/light or the type of foods you ate.
-        <!-- The canvas p5 creates gets placed right here. -->
+      <h1>Lab 10 — Balls with personality</h1>
+      <p class="tagline">
+        Randomly moving balls move away from mouse and also changes size
+        randommly
       </p>
-
-      <head>
-        <meta charset="UTF-8" />
-        <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-        <title>Week 9</title>
-        <style>
-          body {
-            font-family: system-ui, sans-serif;
-            max-width: 640px;
-            margin: 40px auto;
-            padding: 0 16px;
-          }
-          input,
-          textarea,
-          button {
-            display: block;
-            width: 100%;
-            margin-bottom: 12px;
-            font: inherit;
-            padding: 8px;
-            box-sizing: border-box;
-          }
-          pre {
-            background: #f2f2f2;
-            padding: 12px;
-            white-space: pre-wrap;
-          }
-        </style>
-      </head>
-      <body>
-        <!-- Paste your key here. Never type it into your code: this repo is on GitHub. -->
-        <!-- <input
-          id="key"
-          type="password"
-          placeholder="OpenRouter API key (sk-or-...)"
-          autocomplete="new-password"
-        /> -->
-        <input
-          id="key"
-          type="password"
-          placeholder="OpenRouter API key (sk-or-...)"
-        />
-        <input
-          id="food"
-          placeholder="explain the meals that you had today (e.g., light / heavy / salad etc)"
-        />
-        <!-- <textarea id="question" rows="3" placeholder="Your question"></textarea> -->
-        <button id="send">Send</button>
-
-        <pre id="output"></pre>
-
-        <!-- Where the model runs. Keep ONE of these three lines. -->
-        <script src="openrouter.js"></script>
-        <!-- <script src="ollama.js"></script> -->
-        <!-- <script type="module" src="webllm.js"></script> -->
-
-        <script src="agent.js"></script>
-      </body>
-
       <h2>Notes</h2>
       <p>
-        I used OpenRouter to create the agent that answers and calculate the
-        calories. This is my prompt: "`The person says they ate: "food".
-        Estimate roughly how many total calories they consumed. Reply with ONLY
-        a JSON object, no other text, like this: "calories": 1200". The final
-        output is combined like this: "You ate about calories calories. You have
-        to run 5km in minutes minutes to burn them!". I couldn't see much
-        difference between the three models in my app, but for the example apps,
-        I felt like OpenRouter is more descriptive, Ollama is more detailed and
-        WebLLM producing a general, sometimes even negative respons. It was hard
-        to calculate the calory consumption and extract that from the output so
-        that I could calculate the speed of the character.
+        Wherever the flower mouse cursor moves, the balls move away from it,
+        changing size randomly.
       </p>
+      <!-- The canvas p5 creates gets placed right here. -->
+      <div id="sketch-holder"></div>
 
       <p>
         <a
-          href="https://github.com/sena-io/sena-io.github.io/tree/main/projects/iat-806/lab-09"
+          href="https://github.com/sena-io/sena-io.github.io/tree/main/projects/iat-806/lab-05"
           target="_blank"
-          >View my Lab 09 GitHub Repository</a
+          >View my Lab 05 GitHub Repository</a
         >
       </p>
     </main>
