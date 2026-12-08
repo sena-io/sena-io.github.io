@@ -54,7 +54,17 @@ class Timid extends Personality {
   }
 }
 
+// class Sleepy extends Personality {
+//   constructor() {
+//     super([200, 200, 200], 3); // gray, flees very slowly
+//   }
+//   chase(creature, target) {
+//     creature.x = lerp(creature.x, target.x, 0.005);
+//     creature.y = lerp(creature.y, target.y, 0.005);
+//   }
+// }
+
 // the only place that lists every personality
 function randomPersonality() {
-  return random([new Brave(), new Timid()]);
+  return random([new Brave(), new Timid(), new Sleepy()]);
 }

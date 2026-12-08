@@ -1,26 +1,25 @@
-// IAT 806 · Lab 10 starter
+// IAT 806 · Lab 10
 // ------------------------------------------------------------
-// The creature sketch from class. Creatures wander around, chase
-// their target when it comes close, and run away when you click
-// near them.
-//
-// The three places you can change it:
-//
-//   1. STATES   → the STATES list, the switch in update(), and show()
-//   2. TARGET   → draw() decides what the creatures react to
-//   3. PERSONALITIES → personalities.js. How each kind of creature
-//                     chases, flees, and what colour it is.
+// Two new behaviours:
+//   1. STATES (Sleeping) → wandering creatures randomly fall asleep,
+//      stop moving, and wake up when the target gets very close.
+//   2. TARGET (Thunder)  → pressing 't' flashes the screen, scares every
+//      creature into fleeing at once, and turns all of them black.
 // ------------------------------------------------------------
 
-// every state a creature can be in
+// Idea 1 (Add a state): Added "sleeping" to STATES so wandering creatures can
+// randomly fall asleep, stop moving, turn grey with a closed eye, and wake up
+// when the target gets very close.
 const STATES = {
   wandering: "wandering",
   chasing: "chasing",
   fleeing: "fleeing",
+  sleeping: "sleeping",
 };
 
 let creatures = [];
 let enemy;
+let thunderFlash = 0; // frames left for the lightning flash effect
 
 function setup() {
   let canvas = createCanvas(600, 400);
@@ -35,31 +34,49 @@ function setup() {
 }
 
 function draw() {
-  background(240);
+  // Flash white briefly when thunder strikes, otherwise normal grey background
+  if (thunderFlash > 0) {
+    background(255, 255, 220);
+    thunderFlash--;
+  } else {
+    background(240);
+  }
 
-  // what do the creatures react to? Pick one:
   let target = { x: mouseX, y: mouseY }; // the mouse
-  // let target = { x: enemy.x, y: enemy.y }; // the red ball
 
   for (let c of creatures) {
     c.update(target);
     c.show(target);
   }
 
-  // the red ball. Uncomment to see it.
-  // enemy.move();
-  // enemy.show();
-
   noStroke();
   fill(0);
   textSize(12);
-  text("move the mouse near them · click to scare them", 10, 20);
+  text(
+    "move mouse near them · click to scare nearby · press 't' for thunder",
+    10,
+    20,
+  );
 }
 
 function mousePressed() {
   for (let c of creatures) {
     if (dist(c.x, c.y, mouseX, mouseY) < 150) {
       c.state = STATES.fleeing;
+      c.thunderTimer = 0;
+    }
+  }
+}
+
+// Idea 2 (React to something else): Pressing 't' triggers thunder, flashing
+// the sky, forcing every creature to flee, and turning all of them black
+// for 60 frames (~1 second).
+function keyPressed() {
+  if (key === "t" || key === "T") {
+    thunderFlash = 8;
+    for (let c of creatures) {
+      c.state = STATES.fleeing;
+      c.thunderTimer = 60;
     }
   }
 }
@@ -70,16 +87,23 @@ class Creature {
     this.y = y;
     this.personality = personality; // a Brave, a Timid, ... from personalities.js
     this.state = STATES.wandering;
+    this.thunderTimer = 0;
   }
 
   update(target) {
     let d = dist(this.x, this.y, target.x, target.y);
+
+    if (this.thunderTimer > 0) {
+      this.thunderTimer--;
+    }
 
     switch (this.state) {
       case STATES.wandering:
         this.wander();
         if (d < 100) {
           this.state = STATES.chasing;
+        } else if (random() < 0.005) {
+          this.state = STATES.sleeping;
         }
         break;
 
@@ -92,7 +116,14 @@ class Creature {
 
       case STATES.fleeing:
         this.personality.flee(this, target); // ask the personality
-        if (d > 200) {
+        if (this.thunderTimer === 0 && d > 200) {
+          this.state = STATES.wandering;
+        }
+        break;
+
+      case STATES.sleeping:
+        this.sleep();
+        if (d < 70) {
           this.state = STATES.wandering;
         }
         break;
@@ -109,22 +140,36 @@ class Creature {
     this.y += random(-2, 2);
   }
 
+  // sleep (stays still at current x, y)
+  sleep() {
+    // no movement while asleep
+  }
+
   show(target) {
     stroke(0);
     strokeWeight(1);
-    if (this.state === STATES.fleeing) {
+    if (this.thunderTimer > 0) {
+      fill(30); // look black/charred during thunder
+    } else if (this.state === STATES.fleeing) {
       fill(255, 90, 90);
+    } else if (this.state === STATES.sleeping) {
+      fill(180);
     } else {
       fill(this.personality.color);
     }
     circle(this.x, this.y, 30);
 
-    // the eye looks at the target
-    let angle = atan2(target.y - this.y, target.x - this.x);
-    fill(255);
-    circle(this.x + cos(angle) * 6, this.y + sin(angle) * 6, 12);
-    fill(0);
-    circle(this.x + cos(angle) * 8, this.y + sin(angle) * 8, 5);
+    if (this.state === STATES.sleeping) {
+      stroke(0);
+      strokeWeight(2);
+      line(this.x - 6, this.y, this.x + 6, this.y);
+    } else {
+      let angle = atan2(target.y - this.y, target.x - this.x);
+      fill(255);
+      circle(this.x + cos(angle) * 6, this.y + sin(angle) * 6, 12);
+      fill(0);
+      circle(this.x + cos(angle) * 8, this.y + sin(angle) * 8, 5);
+    }
   }
 }
 
