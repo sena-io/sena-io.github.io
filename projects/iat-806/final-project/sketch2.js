@@ -14,74 +14,34 @@ let activeSet = "song";
 const TRACKS = [
   {
     set: "song",
-    name: "Theme",
-    midi: "midi/wait_and_see.mid",
+    name: "Melody 1",
+    midi: "midi/melody1.mid",
     key: "D major",
     mood: "major",
   },
   {
     set: "song",
-    name: "Lift",
-    midi: "midi/wait_and_see_2_lift.mid",
+    name: "Melody 2",
+    midi: "midi/melody2.mid",
     key: "D major",
     mood: "major",
   },
   {
     set: "song",
-    name: "Shadow",
-    midi: "midi/wait_and_see_3_shadow.mid",
+    name: "Melody 3",
+    midi: "midi/melody3.mid",
     key: "B minor",
     mood: "minor",
   },
   {
     set: "song",
-    name: "Calm",
-    midi: "midi/wait_and_see_4_calm.mid",
+    name: "Melody 4",
+    midi: "midi/melody4.mid",
     key: "D major",
     mood: "major",
-  },
-
-  {
-    set: "mine",
-    name: "Wait & see",
-    file: "audio/wait_and_see.m4a",
-    key: "D major",
-    mood: "major",
-    bpm: 68,
-    loopStart: 0,
-    loopEnd: null,
-  },
-  {
-    set: "mine",
-    name: "Recording",
-    file: "audio/recording.m4a",
-    key: "D major",
-    mood: "major",
-    bpm: 126,
-    loopStart: 0,
-    loopEnd: null,
-  },
-  {
-    set: "mine",
-    name: "Untitled",
-    file: "audio/untitled.m4a",
-    key: "F# minor",
-    mood: "minor",
-    bpm: 110,
-    loopStart: 0,
-    loopEnd: null,
-  },
-  {
-    set: "mine",
-    name: "Downtrend",
-    file: "audio/downtrend.m4a",
-    key: "B minor",
-    mood: "minor",
-    bpm: 103,
-    loopStart: 0,
-    loopEnd: null,
   },
 ];
+
 const setTracks = () =>
   TRACKS.map((_, i) => i).filter((i) => TRACKS[i].set === activeSet);
 
@@ -157,6 +117,11 @@ let ui = {};
 // ============================================================
 // p5 Lifecycle
 // ============================================================
+
+function preload() {
+  handPose = ml5.handPose({ flipped: true });
+}
+
 function setup() {
   pixelDensity(1);
   const c = createCanvas(800, 600);
@@ -223,18 +188,15 @@ function draw() {
 }
 
 function gotHands(results) {
-  // Scale keypoints from native webcam resolution (e.g. 640x480) to canvas (800x600)
-  const vw = video?.elt?.videoWidth || width;
-  const vh = video?.elt?.videoHeight || height;
-  const sx = width / vw;
-  const sy = height / vh;
+  const vw = video?.elt?.videoWidth || video?.width || width;
+  const vh = video?.elt?.videoHeight || video?.height || height;
 
   hands = (results || []).map((h) => ({
     ...h,
     keypoints: h.keypoints.map((kp) => ({
       ...kp,
-      x: kp.x * sx,
-      y: kp.y * sy,
+      x: (kp.x / vw) * width,
+      y: (kp.y / vh) * height,
     })),
   }));
 }
@@ -551,22 +513,30 @@ async function handleStartGarden() {
     await initMic();
     await loadTracks();
 
-    ui.startBtn.textContent = "Loading camera…";
+    // Ask for a 4:3 feed so it matches your 800x600 canvas
+    video = createCapture({
+      video: { width: { ideal: 640 }, height: { ideal: 480 } },
+      audio: false,
+    });
+    video.hide();
 
-    // Wait until the HTML5 video stream actually has frames ready
-    await new Promise((resolve, reject) => {
-      video = createCapture(VIDEO, () => resolve());
-      video.size(800, 600);
-      video.hide();
-      video.elt.onloadeddata = () => resolve();
-      setTimeout(() => {
-        if (video && video.elt && video.elt.readyState >= 2) resolve();
-      }, 1500);
+    // Wait until the camera reports its real resolution
+    await new Promise((resolve) => {
+      if (video.elt.readyState >= 2) resolve();
+      else video.elt.addEventListener("loadeddata", resolve, { once: true });
     });
 
-    ui.startBtn.textContent = "Loading hand tracker…";
-    handPose = await ml5.handPose({ flipped: true });
-    handPose.detectStart(video.elt, gotHands);
+    // Make the element size match the real resolution
+    video.size(video.elt.videoWidth, video.elt.videoHeight);
+    console.log("camera:", video.elt.videoWidth, video.elt.videoHeight);
+
+    // Ensure handPose finished loading if user clicked Start immediately
+
+    if (handPose.ready) {
+      await handPose.ready;
+    }
+
+    handPose.detectStart(video, gotHands);
 
     setAppState("studio");
 
