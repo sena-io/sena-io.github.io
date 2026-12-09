@@ -40,6 +40,13 @@ const TRACKS = [
     key: "D major",
     mood: "major",
   },
+  {
+    set: "song",
+    name: "Melody 5",
+    midi: "midi/melody5.mid",
+    key: "D major",
+    mood: "major",
+  },
 ];
 
 const setTracks = () =>
@@ -122,16 +129,15 @@ function preload() {
   handPose = ml5.handPose({ flipped: true });
 }
 
-function setup() {
+async function setup() {
   pixelDensity(1);
   const c = createCanvas(800, 600);
   c.id("garden-canvas");
 
-  majorPal = [color(255, 200, 60), color(255, 150, 80), color(255, 232, 150)];
-  minorPal = [color(90, 170, 210), color(120, 190, 150), color(160, 130, 220)];
+  handPose = ml5.handPose({ flipped: true });
+  await loadFlowerImages();
 
   buildAppLayout(c.elt);
-  makeFlowers();
   setAppState("intro");
 }
 
@@ -139,7 +145,7 @@ function draw() {
   if (appState === "intro") {
     background(25, 20, 40);
     updateMusicVisuals();
-    drawFlowerSet(introFlowers, true);
+    drawIntroGarden();
     return;
   }
 
@@ -176,7 +182,7 @@ function draw() {
   rect(0, 0, width, height);
 
   updateMusicVisuals();
-  drawFlowerSet(studioFlowers, false);
+  updateStudioFlowers();
 
   if (!recording) {
     drawHands(L, R);
@@ -452,6 +458,7 @@ function setAppState(nextState) {
   const canvasElt = document.getElementById("garden-canvas");
 
   if (nextState === "intro") {
+    resizeCanvas(windowWidth, windowHeight);
     canvasElt.style.position = "fixed";
     canvasElt.style.inset = "0";
     canvasElt.style.zIndex = "1";
@@ -460,6 +467,8 @@ function setAppState(nextState) {
     ui.introLayer.style.display = "flex";
     ui.studioShell.style.display = "none";
   } else if (nextState === "studio") {
+    resizeCanvas(800, 600, true);
+    introGarden = [];
     canvasElt.style.position = "static";
     canvasElt.style.width = "100%";
     canvasElt.style.height = "100%";
@@ -536,7 +545,7 @@ async function handleStartGarden() {
       await handPose.ready;
     }
 
-    handPose.detectStart(video, gotHands);
+    handPose.detectStart(video.elt, gotHands);
 
     setAppState("studio");
 
@@ -728,6 +737,7 @@ function detectClap(L, R) {
 function clap() {
   clapStart = millis();
   lastClap = millis();
+  rebloomFlowers();
 }
 
 function liveStr(side) {
@@ -1113,53 +1123,6 @@ function measureLevel() {
   return Math.sqrt(sum / buf.length);
 }
 
-// ============================================================
-// Botanical Flowers & Canvas Drawing
-// ============================================================
-function makeFlowers() {
-  const introSpots = [
-    [40, 320],
-    [115, 240],
-    [185, 390],
-    [45, 470],
-    [255, 500],
-    [760, 320],
-    [685, 240],
-    [615, 390],
-    [755, 470],
-    [545, 500],
-  ];
-  const studioSpots = [
-    [35, 340],
-    [110, 270],
-    [185, 420],
-    [45, 495],
-    [250, 520],
-    [765, 340],
-    [690, 270],
-    [615, 420],
-    [755, 495],
-    [550, 520],
-  ];
-
-  introFlowers = introSpots.map(([x, y], i) => ({
-    x,
-    y,
-    size: random(68, 92),
-    delay: random(0, 0.2),
-    pal: i % 3,
-    seed: random(1000),
-  }));
-  studioFlowers = studioSpots.map(([x, y], i) => ({
-    x,
-    y,
-    size: random(60, 86),
-    delay: random(0, 0.25),
-    pal: i % 3,
-    seed: random(1000),
-  }));
-}
-
 function updateMusicVisuals() {
   const playing = activeTrack >= 0 || activeBeat >= 0;
   if (appState === "intro") {
@@ -1230,6 +1193,18 @@ function drawFlower(fl, open, col) {
   fill(255, 225, 130, 80 + 175 * open);
   circle(0, 0, s * 0.16);
   pop();
+}
+
+// ============================================================
+// Botanical Flowers & Canvas Drawing
+// ============================================================
+function updateMusicVisuals() {
+  level += (measureLevel() - level) * 0.3;
+  pulse = max(pulse * 0.9, min(1, level * 2.5));
+}
+
+function windowResized() {
+  if (appState === "intro") resizeCanvas(windowWidth, windowHeight);
 }
 
 function drawHands(L, R) {
