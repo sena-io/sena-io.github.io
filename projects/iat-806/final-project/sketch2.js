@@ -309,11 +309,18 @@ function buildAppLayout(canvasElt) {
         </p>
       </div>
 
-      <!-- Top-Right Mic & Timer Status -->
-      <div id="header-right-status" style="
-        position: absolute; right: 0; top: 50%; transform: translateY(-50%);
-        font-size: 13px; color: #71717a; text-align: right;
-      "></div>
+<!-- Top-Right Status & Home -->
+<div style="
+  position: absolute; right: 0; top: 50%; transform: translateY(-50%);
+  display: flex; align-items: center; gap: 12px;
+">
+  <div id="header-right-status" style="font-size: 13px; color: #71717a; text-align: right;"></div>
+  <button id="btn-home" type="button" style="
+    height: 36px; padding: 0 14px; border-radius: 10px;
+    border: 1px solid #e4e4e7; background: #fafafa; color: #3f3f46;
+    font-size: 13px; font-weight: 500; cursor: pointer; white-space: nowrap;
+  ">← Change names</button>
+</div>
     </header>
 
     <!-- Main 3-Column Stage (Vertically centered & sized proportionally to viewport height) -->
@@ -413,10 +420,12 @@ function buildAppLayout(canvasElt) {
     reviewActions: document.getElementById("review-actions"),
     downloadLink: document.getElementById("btn-download"),
     copyBtn: document.getElementById("btn-copy-link"),
+    homeBtn: document.getElementById("btn-home"),
   };
 
   ui.startBtn.addEventListener("click", handleStartGarden);
   ui.setSwitchBtn.addEventListener("click", toggleSet);
+  ui.homeBtn.addEventListener("click", goToIntro);
 
   ui.primaryBtn.addEventListener("click", () => {
     if (appState === "studio") {
@@ -513,12 +522,35 @@ function setAppState(nextState) {
   }
 }
 
+function goToIntro() {
+  if (recording) {
+    flash("Stop recording first");
+    return;
+  }
+  ui.reviewVideo.pause();
+  stopTrack();
+  activeBeat = -1;
+  liveFlowers = [];
+  num.Left.stable = -1;
+  num.Right.stable = -1;
+
+  ui.startBtn.disabled = false;
+  ui.startBtn.textContent = "Start Garden";
+  setAppState("intro");
+}
+
 async function handleStartGarden() {
   senderName = ui.senderInput.value.trim();
   receiverName = ui.receiverInput.value.trim();
 
   ui.startBtn.disabled = true;
   ui.startBtn.textContent = "Loading music…";
+
+  // Coming back from the intro: everything is already running
+  if (video) {
+    setAppState("studio");
+    return;
+  }
 
   try {
     initAudio();
@@ -583,7 +615,7 @@ function updateStudioDOM() {
 
   ui.panelLeft.innerHTML = `
     <div style="font-size: 11px; color: #a1a1aa; margin-bottom: 8px; letter-spacing: 0.02em;">
-      LEFT · ${SET_NAMES[activeSet]} ${liveStr("Left")}
+      LEFT · ${SET_NAMES[activeSet]} · credit: John Kyle ${liveStr("Left")}
     </div>
     ${lItems
       .map(
@@ -637,7 +669,7 @@ function updateStudioDOM() {
     ui.statusLine.textContent = `♪ ${t.name} · ${t.key} · lower your hands and sing!`;
   } else {
     ui.statusLine.textContent =
-      "Show a number (1–5) with your left hand to start a loop · clap to re-bloom";
+      "Show a number (1–5) with your left hand to start a loop";
   }
 
   ui.toastLine.textContent = millis() < toastUntil ? toastText : "";
