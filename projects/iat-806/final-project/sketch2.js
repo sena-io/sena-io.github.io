@@ -1,5 +1,5 @@
 // ============================================================
-// SONG CHIL — Virtual Musical Message Garden (Full-Screen App)
+// Bloomnote — Virtual Musical Message Garden (Full-Screen App)
 //
 // States:
 //   "intro"    -> Dark botanical full-screen welcome card
@@ -94,6 +94,7 @@ let clapReady = true;
 let lastClap = 0;
 let toastText = "";
 let toastUntil = 0;
+// let flowersReady = false;
 
 const num = {
   Left: { cand: -1, frames: 0, stable: -1, live: -1 },
@@ -135,6 +136,9 @@ async function setup() {
   c.id("garden-canvas");
 
   handPose = ml5.handPose({ flipped: true });
+
+  initBodyPose();
+
   await loadFlowerImages();
 
   buildAppLayout(c.elt);
@@ -227,7 +231,7 @@ function buildAppLayout(canvasElt) {
       border: 1px solid rgba(255, 232, 150, 0.25); border-radius: 18px;
       box-shadow: 0 20px 50px rgba(0,0,0,0.45); color: #fff; text-align: center;
     ">
-      <div style="font-size: 26px; font-weight: 700; letter-spacing: 0.06em; color: #ffe896;">SONG CHIL</div>
+      <div style="font-size: 26px; font-weight: 700; letter-spacing: 0.06em; color: #ffe896;">Bloomnote</div>
       <div style="font-size: 13px; color: rgba(255,255,255,0.75); margin-top: 4px; margin-bottom: 24px;">
         Virtual Musical Message Garden
       </div>
@@ -546,6 +550,8 @@ async function handleStartGarden() {
     }
 
     handPose.detectStart(video.elt, gotHands);
+    if (bodyPose?.ready) await bodyPose.ready;
+    bodyPose.detectStart(video.elt, gotBodies);
 
     setAppState("studio");
 
