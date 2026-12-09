@@ -8,7 +8,7 @@
 // ============================================================
 
 // ---------- YOUR MUSIC ----------
-const SET_NAMES = { song: "Wait & see · song", mine: "My recordings" };
+const SET_NAMES = { song: "Melody", mine: "My recordings" };
 let activeSet = "song";
 
 const TRACKS = [
@@ -301,11 +301,11 @@ function buildAppLayout(canvasElt) {
       <!-- Center Title & Subtitle -->
       <div style="text-align: center; max-width: 540px;">
         <h1 style="font-size: 22px; font-weight: 700; letter-spacing: -0.01em; color: #111827;">
-          Musical Message
+          Bloomnote, a Musical Message
         </h1>
         <p id="studio-subtitle" style="font-size: 14px; line-height: 1.45; color: #52525b; margin-top: 4px;">
           Show a number (1–5) with your <strong>left hand</strong> for melody and <strong>right hand</strong> for beats.
-          Lower your hands to sing, clap to re-bloom, and press <strong>Record</strong> when ready.
+          Lower your hands to sing, and press <strong>Record</strong> when ready to send the message to your distant loved ones.
         </p>
       </div>
 
@@ -583,7 +583,7 @@ function updateStudioDOM() {
 
   ui.panelLeft.innerHTML = `
     <div style="font-size: 11px; color: #a1a1aa; margin-bottom: 8px; letter-spacing: 0.02em;">
-      LEFT · ${SET_NAMES[activeSet]} · seeing ${liveStr("Left")}
+      LEFT · ${SET_NAMES[activeSet]} ${liveStr("Left")}
     </div>
     ${lItems
       .map(
@@ -605,7 +605,7 @@ function updateStudioDOM() {
 
   ui.panelRight.innerHTML = `
     <div style="font-size: 11px; color: #a1a1aa; margin-bottom: 8px; letter-spacing: 0.02em;">
-      RIGHT · beats · seeing ${liveStr("Right")}
+      RIGHT · beats ${liveStr("Right")}
     </div>
     ${rItems
       .map(
